@@ -1,0 +1,13 @@
+# data and risk calcultions:
+pandas
+numpy
+scipy
+
+# local price cache:
+pyarrow
+
+# Environment variables:
+python-dotenv
+
+# testing:
+pytest
