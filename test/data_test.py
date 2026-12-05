@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from app import data
 from app.data import clean_prices, fetch_ticker_prices
 
 
@@ -40,13 +41,18 @@ def test_clean_prices_rejects_too_little_history():
         clean_prices(prices)
 
 
+FAKE_CSV = """timestamp,open,high,low,close,adjusted_close,volume,dividend_amount,split_coefficient
+2026-12-02,1,1,1,1,103.0,100,0,1
+2026-12-01,1,1,1,1,102.0,100,0,1
+2026-11-28,1,1,1,1,101.0,100,0,1
+"""
+
+RATE_LIMIT_MESSAGE = '{"Note": "Thank you for using Alpha Vantage! Please slow down."}'
+
+
 def test_fetch_ticker_prices_sorts_oldest_first(monkeypatch):
-    # Pretend to be AlphaVantage: newest date first, like the real API
-    fake_csv = pd.DataFrame({
-        "timestamp": ["2026-12-02", "2026-12-01", "2026-11-28"],
-        "adjusted_close": [103.0, 102.0, 101.0],
-    })
-    monkeypatch.setattr(pd, "read_csv", lambda url: fake_csv)
+    # Pretend to be AlphaVantage: a CSV with the newest date first, like the real API
+    monkeypatch.setattr(data, "request_alphavantage", lambda symbol: FAKE_CSV)
 
     prices = fetch_ticker_prices("FAKE")
 
@@ -54,10 +60,27 @@ def test_fetch_ticker_prices_sorts_oldest_first(monkeypatch):
     assert list(prices.values) == [101.0, 102.0, 103.0]
 
 
-def test_fetch_ticker_prices_raises_on_api_error(monkeypatch):
-    # On errors, AlphaVantage returns a message instead of price columns
-    fake_error = pd.DataFrame({"{": ['"Error Message": "Invalid API call."']})
-    monkeypatch.setattr(pd, "read_csv", lambda url: fake_error)
+def test_fetch_ticker_prices_raises_on_unknown_symbol(monkeypatch):
+    error = '{"Error Message": "Invalid API call."}'
+    monkeypatch.setattr(data, "request_alphavantage", lambda symbol: error)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid API call"):
         fetch_ticker_prices("NOT_A_TICKER")
+
+
+def test_fetch_ticker_prices_retries_after_rate_limit(monkeypatch):
+    responses = [RATE_LIMIT_MESSAGE, FAKE_CSV]  # rate limited once, then succeeds
+    monkeypatch.setattr(data, "request_alphavantage", lambda symbol: responses.pop(0))
+    monkeypatch.setattr(data.time, "sleep", lambda seconds: None)  # don't actually wait
+
+    prices = fetch_ticker_prices("FAKE")
+
+    assert len(prices) == 3
+
+
+def test_fetch_ticker_prices_gives_up_after_repeated_rate_limits(monkeypatch):
+    monkeypatch.setattr(data, "request_alphavantage", lambda symbol: RATE_LIMIT_MESSAGE)
+    monkeypatch.setattr(data.time, "sleep", lambda seconds: None)
+
+    with pytest.raises(ValueError, match="rate limit"):
+        fetch_ticker_prices("FAKE", max_attempts=3)

@@ -3,8 +3,11 @@ Fetches and cleans daily price data for a list of stock tickers, using the Alpha
 """
 # Developed with help from Claude (Anthropic)
 
+import io
+import json
 import os
 import time
+import urllib.request
 from pathlib import Path
 
 import pandas as pd
@@ -18,32 +21,69 @@ ALPHAVANTAGE_API_KEY = os.getenv("ALPHAVANTAGE_API_KEY")
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 CACHE_MAX_AGE_HOURS = 24
+SECONDS_BETWEEN_DOWNLOADS = 1  # spacing out requests makes rate limits less likely
 
 
-def fetch_ticker_prices(symbol):
+class RateLimitError(Exception):
+    """Raised when AlphaVantage says too many requests were sent too quickly."""
+
+
+def request_alphavantage(symbol):
     """
-    Downloads the full adjusted daily price history for one ticker from AlphaVantage.
+    Sends one request to AlphaVantage for a ticker's full adjusted daily history.
 
-    Params:
-        symbol (str) like "NVDA"
+    This is the only function that touches the internet, so tests can replace it with a fake.
 
-    Returns a pandas Series of adjusted closing prices, indexed by date (oldest first).
+    Returns the response body as text (a CSV on success, a JSON message on errors).
     """
     request_url = (
         "https://www.alphavantage.co/query?function=TIME_SERIES_DAILY_ADJUSTED"
         f"&symbol={symbol}&outputsize=full&datatype=csv&apikey={ALPHAVANTAGE_API_KEY}"
     )
-    df = pd.read_csv(request_url)
+    with urllib.request.urlopen(request_url) as response:
+        return response.read().decode("utf-8")
 
-    # On errors (bad symbol, bad key, rate limit), AlphaVantage sends a message instead of a CSV
-    if "adjusted_close" not in df.columns:
-        raise ValueError(f"No price data for '{symbol}'. Check the symbol and your API key.")
 
+def parse_prices(text, symbol):
+    """
+    Turns an AlphaVantage response into a Series of adjusted closing prices (oldest first).
+
+    Raises RateLimitError if AlphaVantage asked us to slow down,
+    or ValueError for any other problem (like an unknown symbol).
+    """
+    # On errors, AlphaVantage sends a JSON message like {"Error Message": "..."} instead of a CSV
+    if text.lstrip().startswith("{"):
+        message = json.loads(text)
+        if "Note" in message or "Information" in message:
+            raise RateLimitError(message.get("Note") or message.get("Information"))
+        raise ValueError(f"No price data for '{symbol}': {message.get('Error Message', message)}")
+
+    df = pd.read_csv(io.StringIO(text))
     prices = df.set_index(pd.to_datetime(df["timestamp"]))["adjusted_close"]
     prices = prices.sort_index()  # AlphaVantage returns newest dates first
     prices.name = symbol
     return prices
 
+
+def fetch_ticker_prices(symbol, max_attempts=4, wait_seconds=15):
+    """
+    Downloads one ticker's prices, waiting and retrying if AlphaVantage is rate limiting us.
+
+    Params:
+        symbol (str) like "NVDA"
+        max_attempts (int) how many times to try before giving up
+        wait_seconds (int) how long to pause after a rate limit before trying again
+
+    Returns a pandas Series of adjusted closing prices, indexed by date (oldest first).
+    """
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return parse_prices(request_alphavantage(symbol), symbol)
+        except RateLimitError:
+            if attempt == max_attempts:
+                raise ValueError(f"AlphaVantage rate limit: gave up on '{symbol}' after {max_attempts} tries.")
+            print(f"Rate limited on {symbol}. Waiting {wait_seconds} seconds (attempt {attempt} of {max_attempts})...")
+            time.sleep(wait_seconds)
 
 def is_fresh(cache_file):
     """Returns True if the cache file was saved within the last CACHE_MAX_AGE_HOURS."""
@@ -82,6 +122,7 @@ def get_prices(tickers, start_date, end_date, force_refresh=False):
                 continue  # skip this ticker, keep going with the rest
             DATA_DIR.mkdir(exist_ok=True)
             prices.to_frame().to_parquet(cache_file)
+            time.sleep(SECONDS_BETWEEN_DOWNLOADS)
 
         all_prices.append(prices)
 
