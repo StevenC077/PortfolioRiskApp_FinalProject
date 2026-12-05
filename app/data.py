@@ -1,6 +1,7 @@
 """
 Fetches and cleans daily price data for a list of stock tickers, using the AlphaVantage API.
 """
+# Developed with help from Claude (Anthropic)
 
 import os
 import time
@@ -89,3 +90,35 @@ def get_prices(tickers, start_date, end_date, force_refresh=False):
 
     combined = pd.concat(all_prices, axis=1)  # one column per ticker, lined up by date
     return combined.loc[start_date:end_date]
+
+def clean_prices(prices, min_days=250):
+    """
+    Keeps only the dates where every ticker has a price, and explains what was lost.
+
+    Params:
+        prices (DataFrame) raw prices, dates x tickers
+        min_days (int) minimum number of shared trading days needed for a reliable estimate
+
+    Returns a tuple of (clean prices DataFrame, list of warning messages).
+    """
+    warnings = []
+
+    # The first date each ticker has a price. The latest of these limits the whole portfolio.
+    first_dates = prices.apply(lambda column: column.first_valid_index())
+    limiting_ticker = first_dates.idxmax()
+    common_start = first_dates.max()
+
+    if common_start > prices.index[0]:
+        warnings.append(
+            f"{limiting_ticker} only has prices from {common_start.date()}, "
+            f"so the analysis starts there instead of {prices.index[0].date()}."
+        )
+
+    clean = prices.dropna()
+
+    if len(clean) < min_days:
+        raise ValueError(
+            f"Only {len(clean)} trading days of shared history. At least {min_days} are needed."
+        )
+
+    return clean, warnings
