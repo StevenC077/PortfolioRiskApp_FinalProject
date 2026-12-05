@@ -74,7 +74,8 @@ def monte_carlo_var(returns, weights, confidence=0.95, n_simulations=100_000, se
     returns = returns[weights.index]
     rng = np.random.default_rng(seed)
 
-    simulated_returns = rng.multivariate_normal(returns.mean().values, returns.cov().values, n_simulations)
+    zero_mean = np.zeros(len(weights))  # match the parametric method, which also ignores the average return
+    simulated_returns = rng.multivariate_normal(zero_mean, returns.cov().values, n_simulations)
     simulated_portfolio = simulated_returns @ weights.values
 
     alpha = 1 - confidence
