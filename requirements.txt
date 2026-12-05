@@ -1,4 +1,4 @@
-# data and risk calcultions:
+# data and risk calculations:
 pandas
 numpy
 scipy

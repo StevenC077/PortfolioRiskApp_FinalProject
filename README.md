@@ -1,7 +1,7 @@
 # PortfolioRiskApp_FinalProject
 Final Project for OPAN-3244
 
-A Python app that shows retail investors the risk profile of their stock portfolio in plain english
+A Python app that shows retail investors the risk profile of their stock portfolio in plain English
 
 Enter your holdings (ticker + number of shares) and the app estimates how much you could lose on a bad day, which holdings drive that risk, and how your portfolio compares to the S&P 500.
 
