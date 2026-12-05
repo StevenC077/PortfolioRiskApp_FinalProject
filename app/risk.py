@@ -55,3 +55,45 @@ def parametric_var(portfolio_returns, confidence=0.95):
         "var": z * sigma,
         "es": sigma * stats.norm.pdf(z) / (1 - confidence),
     }
+
+
+def monte_carlo_var(returns, weights, confidence=0.95, n_simulations=100_000, seed=42):
+    """
+    Estimates VaR and ES by simulating many possible days from each stock's
+    average return, volatility, and correlations (a multivariate normal distribution).
+
+    Params:
+        returns (DataFrame) daily stock returns, dates x tickers
+        weights (Series) ticker -> portfolio weight
+        confidence (float) like 0.95 for 95%
+        n_simulations (int) number of simulated days
+        seed (int) makes the random simulation repeatable
+
+    Returns a dict with the method name, confidence, VaR, and ES.
+    """
+    returns = returns[weights.index]
+    rng = np.random.default_rng(seed)
+
+    simulated_returns = rng.multivariate_normal(returns.mean().values, returns.cov().values, n_simulations)
+    simulated_portfolio = simulated_returns @ weights.values
+
+    alpha = 1 - confidence
+    cutoff = np.quantile(simulated_portfolio, alpha)
+    tail = simulated_portfolio[simulated_portfolio <= cutoff]
+
+    return {
+        "method": "Monte Carlo",
+        "confidence": confidence,
+        "var": -cutoff,
+        "es": -tail.mean(),
+    }
+
+
+def scale_to_horizon(one_day_value, days):
+    """
+    Scales a 1-day VaR or ES to a multi-day horizon using the square-root-of-time rule.
+
+    Assumes each day's return is independent of the others, so treat horizons
+    beyond about 10 days with caution.
+    """
+    return one_day_value * np.sqrt(days)
