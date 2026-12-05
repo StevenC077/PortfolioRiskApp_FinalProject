@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from app.portfolio import compute_returns
+from app.portfolio import compute_returns, summarize_holdings, compute_portfolio_returns
 
 
 def make_prices():
@@ -31,3 +31,33 @@ def test_log_returns():
 def test_unknown_return_method():
     with pytest.raises(ValueError):
         compute_returns(make_prices(), method="banana")
+
+def test_summarize_holdings():
+    holdings = summarize_holdings(make_prices(), {"AAA": 10, "BBB": 3})
+
+    # latest prices: AAA = 99, BBB = 330
+    assert holdings.loc["AAA", "value"] == pytest.approx(990)
+    assert holdings.loc["BBB", "value"] == pytest.approx(990)
+    assert holdings["weight"].sum() == pytest.approx(1.0)
+    assert holdings.loc["AAA", "weight"] == pytest.approx(0.5)
+
+
+def test_summarize_holdings_rejects_unknown_ticker():
+    with pytest.raises(ValueError):
+        summarize_holdings(make_prices(), {"AAA": 10, "ZZZ": 5})
+
+
+def test_summarize_holdings_rejects_zero_shares():
+    with pytest.raises(ValueError):
+        summarize_holdings(make_prices(), {"AAA": 10, "BBB": 0})
+
+
+def test_portfolio_returns_use_todays_weights():
+    returns = compute_returns(make_prices())
+    weights = pd.Series({"AAA": 0.25, "BBB": 0.75})
+
+    portfolio_returns = compute_portfolio_returns(returns, weights)
+
+    # day 1: 0.25 * 10% + 0.75 * 0% = 2.5%
+    # day 2: 0.25 * -10% + 0.75 * 10% = 5.0%
+    assert portfolio_returns.tolist() == pytest.approx([0.025, 0.05])
