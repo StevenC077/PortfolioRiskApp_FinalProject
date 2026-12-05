@@ -1,4 +1,5 @@
 # PortfolioRiskApp_FinalProject
+![Tests](https://github.com/StevenC077/PortfolioRiskApp_FinalProject/actions/workflows/python-app.yml/badge.svg)
 Final Project for OPAN-3244
 
 A Python app that shows retail investors the risk profile of their stock portfolio in plain English
