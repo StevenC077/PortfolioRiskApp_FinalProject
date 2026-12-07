@@ -52,6 +52,24 @@ ALPHAVANTAGE_API_KEY="______________"
 
 Downloaded prices are cached locally in a `data/` folder (refreshed every 24 hours), which is excluded from version control.
 
+
+## Usage
+
+Run the risk report from the command line:
+
+```sh
+python -m app.report
+```
+
+When prompted, enter your holdings as `TICKER:SHARES` separated by commas, for example:
+
+```
+IVV:4, AMZN:3, GOOGL:2, NVDA:13
+```
+
+The report shows your portfolio's value and holdings, a plain-English summary of how much you could lose on a bad day, Value at Risk and Expected Shortfall using three methods (Historical, Parametric, and Monte Carlo), and a backtest showing whether those estimates would have held up in the past.
+
+
 ## Testing
 
 Run the automated tests:
