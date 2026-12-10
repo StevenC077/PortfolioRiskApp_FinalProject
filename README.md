@@ -70,6 +70,14 @@ IVV:4, AMZN:3, GOOGL:2, NVDA:13
 The report shows your portfolio's value and holdings, a plain-English summary of how much you could lose on a bad day, Value at Risk and Expected Shortfall using three methods (Historical, Parametric, and Monte Carlo), and a backtest showing whether those estimates would have held up in the past.
 
 
+### Web App
+
+Run the web app, then view it in the browser at <http://localhost:5000/>:
+
+```sh
+flask --app web_app run
+```
+
 ## Testing
 
 Run the automated tests:
