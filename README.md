@@ -6,7 +6,7 @@ A Python app that shows retail investors the risk profile of their stock portfol
 
 Enter your holdings (ticker + number of shares) and the app estimates how much you could lose on a bad day, using Value at Risk and Expected Shortfall from three methods, and checks whether those estimates would have held up in the past.
 
-**Live app:** https://portfolio-risk-app.onrender.com
+**Live app:** https://portfolio-risk-app-7bq8.onrender.com/
 
 > The app runs on Render's free plan, so the first visit after a quiet period can take about a minute to load.
 
