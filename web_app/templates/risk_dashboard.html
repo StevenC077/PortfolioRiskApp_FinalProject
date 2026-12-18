@@ -1,0 +1,100 @@
+{% extends "bootstrap_5_layout.html" %}
+
+{% block content %}
+<h1 class="mb-3">Your Portfolio Risk Report</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Portfolio value</div>
+            <div class="fs-4">${{ "{:,.2f}".format(report.total_value) }}</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Typical daily move</div>
+            <div class="fs-4">about {{ "{:.2%}".format(report.daily_volatility) }}</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">History used</div>
+            <div>{{ report.start_date }} to {{ report.end_date }}</div>
+            <div class="text-muted small">{{ report.trading_days }} trading days</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card border-primary mb-4">
+    <div class="card-header bg-primary text-white">In plain English</div>
+    <div class="card-body">
+        {% for sentence in summary %}
+            <p class="mb-2">{{ sentence }}</p>
+        {% endfor %}
+    </div>
+</div>
+
+<h4>Holdings</h4>
+<table class="table table-sm">
+    <thead>
+        <tr><th>Ticker</th><th class="text-end">Shares</th><th class="text-end">Price</th><th class="text-end">Value</th><th class="text-end">Weight</th></tr>
+    </thead>
+    <tbody>
+        {% for ticker, row in report.holdings.iterrows() %}
+        <tr>
+            <td>{{ ticker }}</td>
+            <td class="text-end">{{ "{:g}".format(row["shares"]) }}</td>
+            <td class="text-end">${{ "{:,.2f}".format(row["price"]) }}</td>
+            <td class="text-end">${{ "{:,.2f}".format(row["value"]) }}</td>
+            <td class="text-end">{{ "{:.1%}".format(row["weight"]) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="mt-4">Value at Risk and Expected Shortfall (1 day)</h4>
+<table class="table table-sm">
+    <thead>
+        <tr><th>Method</th><th>Confidence</th><th class="text-end">VaR</th><th class="text-end">Expected Shortfall</th></tr>
+    </thead>
+    <tbody>
+        {% for r in report.risk %}
+        <tr>
+            <td>{{ r.method }}</td>
+            <td>{{ "{:.0%}".format(r.confidence) }}</td>
+            <td class="text-end">{{ "{:.2%}".format(r.var) }} (${{ "{:,.0f}".format(r.var_dollars) }})</td>
+            <td class="text-end">{{ "{:.2%}".format(r.es) }} (${{ "{:,.0f}".format(r.es_dollars) }})</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4 class="mt-4">Backtest</h4>
+<p class="text-muted small">Would these estimates have held up on days they had not seen?</p>
+<table class="table table-sm">
+    <thead>
+        <tr><th>Method</th><th>Confidence</th><th class="text-end">Days tested</th><th class="text-end">Losses beyond VaR</th><th class="text-end">Expected</th><th class="text-end">p-value</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+        {% for b in report.backtests %}
+        <tr>
+            <td>{{ b.method }}</td>
+            <td>{{ "{:.0%}".format(b.confidence) }}</td>
+            <td class="text-end">{{ b.days_tested }}</td>
+            <td class="text-end">{{ b.exceptions }}</td>
+            <td class="text-end">{{ "{:.1f}".format(b.expected_exceptions) }}</td>
+            <td class="text-end">{{ "{:.2f}".format(b.p_value) }}</td>
+            <td>
+                {% if b.passed %}
+                    <span class="badge bg-success">PASS</span>
+                {% else %}
+                    <span class="badge bg-danger">FAIL</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a class="btn btn-outline-primary mt-2" href="/risk/form">Check another portfolio</a>
+{% endblock %}

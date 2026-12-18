@@ -1,0 +1,44 @@
+{% extends "bootstrap_5_layout.html" %}
+
+{% block content %}
+<h1 class="mb-4">How It Works</h1>
+
+<h4>Value at Risk (VaR)</h4>
+<p>
+    Value at Risk is a loss threshold. A 95% one-day VaR of $300 means that on about 1 trading day in 20,
+    the portfolio loses $300 or more. It is not the most you can lose. It marks where the bad days start.
+</p>
+
+<h4>Expected Shortfall (ES)</h4>
+<p>
+    Expected Shortfall answers the next question. On the days that are worse than VaR, how much do you lose on average?
+    It describes how deep the bad days go, so it is always at least as large as VaR.
+</p>
+
+<h4>Three ways to estimate risk</h4>
+<ul>
+    <li><strong>Historical</strong> uses your portfolio's actual worst days from the last three years. It makes no assumption about the shape of returns.</li>
+    <li><strong>Parametric</strong> assumes returns follow a normal (bell-curve) distribution. It is simple but tends to understate the rarest losses.</li>
+    <li><strong>Monte Carlo</strong> simulates 100,000 possible days from each stock's volatility and how the stocks move together.</li>
+</ul>
+<p>The plain-English summary on the results page uses the Historical method.</p>
+
+<h4>Backtest</h4>
+<p>
+    To check whether the estimates can be trusted, the app recalculates VaR for each past day using only the 250 days before it,
+    then counts how often the real loss was worse. Kupiec's test then checks whether that count is reasonable for the confidence level.
+    A result marked PASS means the estimates held up about as often as they should have.
+</p>
+
+<h4>Limits</h4>
+<ul>
+    <li>All estimates are based on the past. Markets can behave differently in the future.</li>
+    <li>The analysis only uses dates on which every holding has a price, so a recently listed stock shortens the history.</li>
+    <li>Estimates are for one trading day.</li>
+</ul>
+
+<h4>Privacy</h4>
+<p>Your holdings are used only to calculate your report. They are not saved or logged.</p>
+
+<a class="btn btn-primary mt-2" href="/risk/form">Check My Risk</a>
+{% endblock %}

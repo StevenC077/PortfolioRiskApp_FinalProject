@@ -1,0 +1,16 @@
+# this is the "web_app/routes/home_routes.py" file...
+
+from flask import Blueprint, render_template
+
+home_routes = Blueprint("home_routes", __name__)
+
+
+@home_routes.route("/")
+@home_routes.route("/home")
+def index():
+    return render_template("home.html")
+
+
+@home_routes.route("/about")
+def about():
+    return render_template("about.html")
