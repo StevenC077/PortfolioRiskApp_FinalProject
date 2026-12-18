@@ -1,0 +1,17 @@
+{% extends "bootstrap_5_layout.html" %}
+
+{% block content %}
+<div class="py-4">
+    <h1 class="display-6">How much could your portfolio lose on a bad day?</h1>
+    <p class="lead mt-3">
+        Brokerage apps show what your portfolio is worth and how much it moved today.
+        This app shows the other side: an estimate of your downside, in dollars and in plain English.
+    </p>
+    <p>
+        Enter your stock holdings and the app uses three years of market history to estimate
+        your Value at Risk and Expected Shortfall, then checks whether those estimates would have held up in the past.
+    </p>
+    <a class="btn btn-primary btn-lg mt-2" href="/risk/form">Check My Risk</a>
+    <a class="btn btn-outline-secondary btn-lg mt-2 ms-2" href="/about">How It Works</a>
+</div>
+{% endblock %}
