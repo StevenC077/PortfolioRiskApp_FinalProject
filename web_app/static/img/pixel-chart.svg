@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- a pixel-art bar chart that climbs and then drops: the app's logo -->
+  <rect x="1" y="10" width="2" height="4" fill="#f5a623"/>
+  <rect x="4" y="7" width="2" height="7" fill="#f5a623"/>
+  <rect x="7" y="4" width="2" height="10" fill="#f5a623"/>
+  <rect x="10" y="8" width="2" height="6" fill="#ffd166"/>
+  <rect x="13" y="11" width="2" height="3" fill="#cf222e"/>
+  <!-- darker cap on each bar for a little depth -->
+  <rect x="1" y="10" width="2" height="1" fill="#0b1220"/>
+  <rect x="4" y="7" width="2" height="1" fill="#0b1220"/>
+  <rect x="7" y="4" width="2" height="1" fill="#0b1220"/>
+  <rect x="10" y="8" width="2" height="1" fill="#0b1220"/>
+  <rect x="13" y="11" width="2" height="1" fill="#0b1220"/>
+  <!-- ground line -->
+  <rect x="0" y="14" width="16" height="1" fill="#0b1220"/>
+</svg>

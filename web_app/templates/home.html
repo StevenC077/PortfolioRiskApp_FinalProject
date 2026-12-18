@@ -1,17 +1,43 @@
 {% extends "bootstrap_5_layout.html" %}
 
 {% block content %}
-<div class="py-4">
-    <h1 class="display-6">How much could your portfolio lose on a bad day?</h1>
-    <p class="lead mt-3">
-        Brokerage apps show what your portfolio is worth and how much it moved today.
-        This app shows the other side: an estimate of your downside, in dollars and in plain English.
-    </p>
-    <p>
-        Enter your stock holdings and the app uses three years of market history to estimate
-        your Value at Risk and Expected Shortfall, then checks whether those estimates would have held up in the past.
-    </p>
-    <a class="btn btn-primary btn-lg mt-2" href="/risk/form">Check My Risk</a>
-    <a class="btn btn-outline-secondary btn-lg mt-2 ms-2" href="/about">How It Works</a>
-</div>
+<section class="row align-items-center py-4">
+    <div class="col-lg-8">
+        <div class="eyebrow mb-3">Risk check for everyday investors</div>
+        <h1 class="hero-title">How much could your portfolio lose on a bad day?</h1>
+        <p class="lead mt-4">
+            Brokerage apps show what your portfolio is worth and how much it moved today.
+            This app shows the other side, an estimate of your downside in dollars and in plain English.
+        </p>
+        <a class="btn btn-primary btn-lg mt-2" href="/risk/form">Check My Risk &gt;</a>
+        <a class="btn btn-outline-secondary btn-lg mt-2 ms-2" href="/about">How It Works</a>
+    </div>
+    <div class="col-lg-4 text-center d-none d-lg-block">
+        <img class="pixel-img hero-art" src="{{ url_for('static', filename='img/pixel-chart.svg') }}" alt="" width="224" height="224">
+    </div>
+</section>
+
+<section class="row g-4 mt-2">
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="step-tile"><img class="pixel-icon" src="{{ url_for('static', filename='img/icons/pencil.svg') }}" alt="" width="32" height="32"><span class="step-badge">1</span></div>
+            <h4 class="mt-3">Enter holdings</h4>
+            <p class="mb-0">Type each stock and how many shares you own, like AAPL:10. No account and no download.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="step-tile"><img class="pixel-icon" src="{{ url_for('static', filename='img/pixel-chart.svg') }}" alt="" width="32" height="32"><span class="step-badge">2</span></div>
+            <h4 class="mt-3">See your risk</h4>
+            <p class="mb-0">Three years of market history become Value at Risk and Expected Shortfall, in dollars.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="step-tile"><img class="pixel-icon" src="{{ url_for('static', filename='img/icons/check.svg') }}" alt="" width="32" height="32"><span class="step-badge">3</span></div>
+            <h4 class="mt-3">Check the estimates</h4>
+            <p class="mb-0">A backtest shows whether the same estimates would have held up on days they had not seen.</p>
+        </div></div>
+    </div>
+</section>
 {% endblock %}

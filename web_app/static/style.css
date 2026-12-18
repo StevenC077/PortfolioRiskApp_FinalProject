@@ -1,0 +1,306 @@
+/* this is the "web_app/static/style.css" file...
+   a simple pixel-game look layered on top of Bootstrap:
+   a pixel font for headings, buttons and labels, a readable font for everything else,
+   square corners, thick borders, and hard "block" shadows instead of soft ones.
+   Developed with help from Claude (Anthropic) */
+
+/* Press Start 2P pixel font, stored in the repo so the site needs no outside font service
+   (SIL Open Font License, see fonts/PressStart2P-OFL.txt) */
+@font-face {
+    font-family: "Press Start 2P";
+    src: url("fonts/press-start-2p-latin-400-normal.woff2") format("woff2");
+    font-display: swap;
+}
+
+/* ---------- palette ("trading terminal"): change a color here and it changes everywhere ---------- */
+:root {
+    --ink: #0b1220;       /* near-black navy: text, borders, shadows */
+    --paper: #eef1f5;     /* cool light gray: page background */
+    --panel: #ffffff;     /* white: cards and tables */
+    --stripe: #f6f8fa;    /* every other table row */
+    --accent: #f5a623;    /* amber: buttons, highlights, progress */
+    --accent-dark: #d98c12;
+    --accent-light: #ffd166;   /* hover color */
+    --hover-row: #fff4dc;
+    --green: #1a7f37;     /* PASS */
+    --red: #cf222e;       /* FAIL */
+    --pixel: "Press Start 2P", monospace;
+    --mono: ui-monospace, Consolas, "Courier New", monospace;
+}
+
+/* ---------- page ---------- */
+body {
+    background-color: var(--paper);
+    /* a faint pixel grid behind everything, like graph paper */
+    background-image:
+        linear-gradient(rgba(11, 18, 32, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(11, 18, 32, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+main { flex: 1; }
+
+/* keep pixel art sharp when it is scaled up */
+.pixel-img { image-rendering: pixelated; }
+
+/* ---------- type: pixel font only where text is short, so pages stay easy to read ---------- */
+h1, h2, h3, h4, .navbar-brand, .btn, .badge, .stat-label, .eyebrow,
+.dialog-title, .tile-title, .table thead th {
+    font-family: var(--pixel);
+    font-weight: normal;
+    letter-spacing: 0.02em;
+}
+
+h1 { font-size: 1.4rem; line-height: 1.6; }
+
+/* section headings get a small square "bullet" in front */
+h4 { font-size: 0.85rem; line-height: 1.6; margin-top: 1.5rem; margin-bottom: 0.9rem; }
+h4::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.6rem;
+    background-color: var(--accent-light);
+    box-shadow: 2px 2px 0 var(--ink);
+    vertical-align: 0.05rem;
+}
+.card h4 { margin-top: 0; }
+
+/* ---------- navigation bar ---------- */
+.navbar {
+    background-color: var(--ink);
+    border-bottom: 4px solid var(--accent);
+}
+.navbar-brand { font-size: 0.8rem; color: #fff !important; }
+.navbar .nav-link { color: #fff !important; margin-left: 0.5rem; padding: 0.4rem 0.8rem !important; }
+.navbar .nav-link:hover { color: var(--accent-light) !important; }
+.navbar .nav-link.active {
+    background-color: var(--accent);
+    color: var(--ink) !important;
+    box-shadow: 3px 3px 0 #000;
+}
+
+/* ---------- home page ---------- */
+.eyebrow {
+    display: inline-block;
+    font-size: 0.6rem;
+    padding: 0.45rem 0.7rem;
+    background-color: var(--ink);
+    color: #fff;
+}
+.hero-title {
+    font-size: 1.9rem;
+    line-height: 1.6;
+    text-shadow: 3px 3px 0 var(--accent);
+}
+.hero-art {
+    background-color: var(--panel);
+    border: 4px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+    padding: 1.5rem;
+    width: 224px;
+    height: 224px;
+    /* a gentle up-and-down float, like an item waiting to be picked up */
+    animation: float 2.4s steps(4) infinite alternate;
+}
+@keyframes float {
+    from { transform: translateY(0); }
+    to { transform: translateY(-8px); }
+}
+
+/* ---------- square everything ---------- */
+.btn, .card, .alert, .form-control, .badge, .table, .table-wrap, .navbar {
+    border-radius: 0 !important;
+}
+
+/* ---------- cards, tables, banners: thick border plus a hard shadow, like a game window ---------- */
+.card, .table-wrap, .alert, .form-control {
+    border: 3px solid var(--ink) !important;
+    box-shadow: 5px 5px 0 var(--ink);
+    background-color: var(--panel);
+}
+
+/* summary cards on the report get a thick navy band across the top (color is saved for PASS and FAIL) */
+.stat-card { border-top-width: 10px !important; }
+.stat-label { font-size: 0.6rem; opacity: 0.75; }
+.fs-4 { font-family: var(--mono); font-weight: 600; }
+
+/* the plain-English result looks like a game's dialog box: double border with a name tag */
+.dialog-box {
+    position: relative;
+    background-color: var(--panel);
+    border: 4px solid var(--ink);
+    outline: 3px solid var(--panel);
+    outline-offset: -10px;
+    box-shadow: inset 0 0 0 10px var(--panel), inset 0 0 0 13px var(--ink), 6px 6px 0 var(--ink);
+    padding: 2.4rem 2rem 1.5rem;
+    margin-top: 1.4rem;
+    font-size: 1.05rem;
+}
+.dialog-title {
+    position: absolute;
+    top: -0.95rem;
+    left: 1.5rem;
+    font-size: 0.65rem;
+    padding: 0.45rem 0.7rem;
+    background-color: var(--accent);
+    border: 3px solid var(--ink);
+}
+
+/* ---------- tables ---------- */
+.table { --bs-table-bg: transparent; }
+.table thead th {
+    font-size: 0.62rem;
+    background-color: var(--ink);
+    color: #fff;
+    vertical-align: middle;
+}
+.table th, .table td { padding: 0.6rem 0.8rem; vertical-align: middle; }
+.table tbody tr:nth-child(even) td { background-color: var(--stripe); }
+.table tbody tr:hover td { background-color: var(--hover-row); }
+.table td.text-end { font-family: var(--mono); }   /* digits line up in fixed-width text */
+.table td.ticker { font-weight: 700; }
+
+/* weight column: a pixel bar filled to the holding's share of the portfolio */
+.weight-cell { white-space: nowrap; width: 30%; }
+.weight-bar {
+    display: inline-block;
+    width: 65%;
+    height: 14px;
+    border: 2px solid var(--ink);
+    background-color: var(--paper);
+    vertical-align: middle;
+}
+.weight-fill {
+    height: 100%;
+    /* stripes every 4px make the fill look like it is made of pixels */
+    background: repeating-linear-gradient(90deg, var(--accent) 0 6px, var(--accent-dark) 6px 8px);
+}
+.weight-text { font-family: var(--mono); margin-left: 0.6rem; }
+
+/* ---------- buttons: they press down when clicked, like a game button ---------- */
+.btn {
+    font-size: 0.7rem;
+    padding: 0.8rem 1.1rem;
+    border: 3px solid var(--ink) !important;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.05s, box-shadow 0.05s;
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+.btn-primary { background-color: var(--accent); color: var(--ink); }
+.btn-primary:hover, .btn-primary:focus { background-color: var(--accent-light); color: var(--ink); }
+.btn-outline-primary, .btn-outline-secondary { background-color: var(--panel); color: var(--ink); }
+.btn-outline-primary:hover, .btn-outline-secondary:hover { background-color: var(--accent-light); color: var(--ink); }
+
+/* ---------- PASS and FAIL badges ---------- */
+.badge { font-size: 0.55rem; padding: 0.55em 0.8em; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.badge.bg-success { background-color: var(--green) !important; color: #fff; }
+.badge.bg-danger { background-color: var(--red) !important; color: #fff; }
+
+/* ---------- "How It Works" method tiles ---------- */
+.method-tile {
+    height: 100%;
+    padding: 1rem;
+    background-color: var(--stripe);
+    border: 2px dashed var(--ink);
+}
+.tile-title { font-size: 0.65rem; margin-bottom: 0.7rem; }
+
+/* ---------- message banners and the text box ---------- */
+.alert-danger { background-color: #ffe0e2; color: var(--ink); }
+.alert-warning { background-color: #fff1cc; color: var(--ink); }
+.form-control { font-family: var(--mono); }
+.form-control:focus { border-color: var(--ink); box-shadow: 5px 5px 0 var(--accent); }
+
+/* ---------- footer ---------- */
+.site-footer {
+    background-color: var(--ink);
+    color: #fff;
+    border-top: 4px solid var(--accent);
+    font-size: 0.8rem;
+    margin-top: 2rem;
+}
+
+
+/* tables sit inside a framed box that scrolls sideways on narrow screens instead of squeezing the columns */
+.table-wrap { overflow-x: auto; margin-bottom: 1rem; }
+.table-wrap .table { min-width: 640px; }
+
+/* ---------- pixel icons ---------- */
+.pixel-icon { image-rendering: pixelated; flex-shrink: 0; }
+
+/* headings with an icon drop the square bullet and line the icon up with the text */
+.icon-heading { display: flex; align-items: center; gap: 0.7rem; }
+.icon-heading::before { display: none; }
+
+/* home page step cards: icon in a framed tile with a small number badge */
+.step-tile {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.4rem;
+    height: 3.4rem;
+    background-color: var(--paper);
+    border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+}
+.step-badge {
+    position: absolute;
+    top: -0.7rem;
+    right: -0.7rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    line-height: 1.3rem;
+    text-align: center;
+    font-family: var(--pixel);
+    font-size: 0.6rem;
+    background-color: var(--accent);
+    border: 2px solid var(--ink);
+}
+.step-tile + h4::before { display: none; }
+
+/* ---------- loading panel on the form page ---------- */
+.loading-panel {
+    padding: 1.2rem;
+    background-color: var(--paper);
+    border: 3px dashed var(--ink);
+}
+/* a framed bar made of 20 square blocks; a band of lit blocks sweeps across it, left to right */
+.loading-bar {
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    background-color: var(--panel);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+.loading-block {
+    flex: 1;
+    height: 18px;
+    background-color: var(--paper);
+    animation: block-light 2s steps(1) infinite;
+}
+@keyframes block-light {
+    0% { background-color: var(--accent); }
+    35% { background-color: var(--ink); }
+    50% { background-color: var(--paper); }
+}
+/* "Loading", "Loading.", "Loading..", "Loading..." */
+.loading-dots::after {
+    content: "";
+    animation: dots 1.2s steps(1) infinite;
+}
+@keyframes dots {
+    0% { content: ""; }
+    25% { content: "."; }
+    50% { content: ".."; }
+    75% { content: "..."; }
+}
+/* the button stays put and greys out while the report is being made */
+.btn:disabled { opacity: 0.6; box-shadow: 4px 4px 0 var(--ink); transform: none; }

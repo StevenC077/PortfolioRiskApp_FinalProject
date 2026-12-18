@@ -1,18 +1,51 @@
 {% extends "bootstrap_5_layout.html" %}
 
 {% block content %}
-<h1 class="mb-3">Check My Risk</h1>
+<h1 class="mb-4">Check My Risk</h1>
 
-<form action="/risk/dashboard" method="POST">
-    <div class="mb-3">
-        <label for="holdings" class="form-label">Your holdings</label>
+<div class="card"><div class="card-body p-4">
+    <form id="risk-form" action="/risk/dashboard" method="POST">
+        <label for="holdings" class="form-label stat-label d-flex align-items-center gap-2"><img class="pixel-icon" src="{{ url_for('static', filename='img/icons/pencil.svg') }}" alt="" width="20" height="20">Your holdings</label>
         <textarea class="form-control" id="holdings" name="holdings" rows="6"
             placeholder="AAPL:10, MSFT:5, SPY:20" required>{{ holdings_text }}</textarea>
-        <div class="form-text">
+        <div class="form-text mt-2">
             Enter each holding as TICKER:SHARES, separated by commas or on separate lines. For example AAPL:10, MSFT:5, SPY:20.
         </div>
+        <div class="d-flex align-items-center flex-wrap gap-3 mt-4">
+            <button id="calculate-button" type="submit" class="btn btn-primary">Calculate &gt;</button>
+            <span class="text-muted small">The first run can take up to a minute while prices download.</span>
+        </div>
+    </form>
+
+    <!-- loading panel: hidden until the form is submitted -->
+    <div id="loading-panel" class="loading-panel mt-4" hidden>
+        <div class="stat-label mb-3">Loading<span class="loading-dots"></span></div>
+        <div class="loading-bar" role="progressbar" aria-label="Calculating your risk report">
+            {% for i in range(20) %}<span class="loading-block" style="animation-delay: {{ i * 0.1 }}s"></span>{% endfor %}
+        </div>
+        <p class="small mt-3 mb-0">
+            Downloading three years of prices and running the risk calculations. This can take up to a minute. Please keep this page open.
+        </p>
     </div>
-    <button type="submit" class="btn btn-primary">Calculate</button>
-    <span class="text-muted small ms-2">The first run can take up to a minute while prices download.</span>
-</form>
+</div></div>
+
+<script>
+    // when the form is sent, show the loading panel and stop a second click from sending it again
+    const riskForm = document.getElementById("risk-form");
+    const loadingPanel = document.getElementById("loading-panel");
+    const calculateButton = document.getElementById("calculate-button");
+
+    riskForm.addEventListener("submit", function () {
+        loadingPanel.hidden = false;
+        calculateButton.disabled = true;
+        calculateButton.textContent = "Working...";
+    });
+
+    // if the user comes back to this page with the browser's Back button, reset it
+    window.addEventListener("pageshow", function () {
+        loadingPanel.hidden = true;
+        calculateButton.disabled = false;
+        calculateButton.innerHTML = "Calculate &gt;";
+    });
+</script>
 {% endblock %}
