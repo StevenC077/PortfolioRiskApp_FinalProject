@@ -2,9 +2,13 @@
 ![Tests](https://github.com/StevenC077/PortfolioRiskApp_FinalProject/actions/workflows/python-app.yml/badge.svg)
 Final Project for OPAN-3244
 
-A Python app that shows retail investors the risk profile of their stock portfolio in plain English
+A Python app that shows retail investors the risk profile of their stock portfolio in plain English.
 
-Enter your holdings (ticker + number of shares) and the app estimates how much you could lose on a bad day, which holdings drive that risk, and how your portfolio compares to the S&P 500.
+Enter your holdings (ticker + number of shares) and the app estimates how much you could lose on a bad day, using Value at Risk and Expected Shortfall from three methods, and checks whether those estimates would have held up in the past.
+
+**Live app:** https://portfolio-risk-app.onrender.com
+
+> The app runs on Render's free plan, so the first visit after a quiet period can take about a minute to load.
 
 ## Prerequisites
 
