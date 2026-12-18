@@ -1,0 +1,18 @@
+{% extends "bootstrap_5_layout.html" %}
+
+{% block content %}
+<h1 class="mb-3">Check My Risk</h1>
+
+<form action="/risk/dashboard" method="POST">
+    <div class="mb-3">
+        <label for="holdings" class="form-label">Your holdings</label>
+        <textarea class="form-control" id="holdings" name="holdings" rows="6"
+            placeholder="AAPL:10, MSFT:5, SPY:20" required>{{ holdings_text }}</textarea>
+        <div class="form-text">
+            Enter each holding as TICKER:SHARES, separated by commas or on separate lines. For example AAPL:10, MSFT:5, SPY:20.
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Calculate</button>
+    <span class="text-muted small ms-2">The first run can take up to a minute while prices download.</span>
+</form>
+{% endblock %}
