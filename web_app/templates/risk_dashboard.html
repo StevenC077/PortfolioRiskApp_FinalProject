@@ -83,7 +83,7 @@
             <td class="text-end">{{ b.days_tested }}</td>
             <td class="text-end">{{ b.exceptions }}</td>
             <td class="text-end">{{ "{:.1f}".format(b.expected_exceptions) }}</td>
-            <td class="text-end">{{ "{:.2f}".format(b.p_value) }}</td>
+            <td class="text-end">{{ "{:.3f}".format(b.p_value) }}</td>
             <td>
                 {% if b.passed %}
                     <span class="badge bg-success">PASS</span>
